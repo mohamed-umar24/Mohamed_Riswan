@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>முகமது ரிஷ்வான் சிக்கன் ஷாப்</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;700&display=swap');
+
+        :root {
+            --primary: #d32f2f;
+            --secondary: #ff9800;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --success: #4caf50;
+            --danger: #f44336;
+        }
+
+        body {
+            font-family: 'Mukta Malar', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #b71c1c);
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        header h1 { margin: 0; font-size: 24px; }
+        header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
+
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+        }
+
+        h3 { margin-top: 0; color: var(--primary); font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 5px;}
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--secondary); }
+        .btn-danger { background: var(--danger); padding: 8px; font-size: 13px; width: auto;}
+
+        /* Dashboard Styles */
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .dash-box {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #ffe0b2;
+        }
+        .dash-box.arrival { background: #e3f2fd; border-color: #bbdefb; }
+        .dash-box.sales { background: #e8f5e9; border-color: #c8e6c9; }
+        .dash-box h4 { margin: 0; font-size: 12px; color: #666; }
+        .dash-box p { margin: 5px 0 0; font-size: 20px; font-weight: bold; color: var(--text); }
+
+        /* Table */
+        .sales-list { list-style: none; padding: 0; margin: 0; }
+        .sales-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .sales-item:last-child { border-bottom: none; }
+        
+        .floating-btn {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>முகமது ரிஷ்வான் சிக்கன் ஷாப்</h1>
+        <p>📍 தெரிழந்தூர்| 📞 +91 7418401131</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <h3>📊 இன்றைய நிலவரம் (Dashboard)</h3>
+            <div class="dash-grid">
+                <div class="dash-box arrival">
+                    <h4>மொத்த லோடு (KG/Qty)</h4>
+                    <p id="dash-arrival">0</p>
+                </div>
+                <div class="dash-box sales">
+                    <h4>இன்று விற்றது (KG/Qty)</h4>
+                    <p id="dash-sold">0</p>
+                </div>
+                <div class="dash-box">
+                    <h4>மீதமுள்ள சரக்கு</h4>
+                    <p id="dash-remain">0</p>
+                </div>
+                <div class="dash-box" style="background: #fce4ec; border-color: #f8bbd0;">
+                    <h4>இன்றைய வருமானம் (₹)</h4>
+                    <p id="dash-income">0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>⚙️ விலை & லோடு செட்டப்</h3>
+            <div class="input-group">
+                <label>பொருள்:</label>
+                <select id="setup-item">
+                    <option value="broiler">பிராய்லர் கோழி</option>
+                    <option value="nattu">நாட்டுக்கோழி</option>
+                    <option value="egg">முட்டை</option>
+                    <option value="kadai">காடை</option>
+                </select>
+            </div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>வந்த லோடு (Kg/No):</label>
+                    <input type="number" id="setup-qty" placeholder="உம்: 100">
+                </div>
+                <div class="input-group">
+                    <label>இன்றைய விலை (₹):</label>
+                    <input type="number" id="setup-price" placeholder="உம்: 240">
+                </div>
+            </div>
+            <button class="btn btn-warning" onclick="setupItem()">செட் செய்</button>
+        </div>
+
+        <div class="card">
+            <h3>🛒 விற்பனை பதிவு</h3>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>பொருள்:</label>
+                    <select id="sale-item">
+                        <option value="broiler">பிராய்லர் கோழி</option>
+                        <option value="nattu">நாட்டுக்கோழி</option>
+                        <option value="egg">முட்டை</option>
+                        <option value="kadai">காடை</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>அளவு (Kg/No):</label>
+                    <input type="number" id="sale-qty" placeholder="உம்: 2.5">
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="addSale()">விற்பனையை சேர்</button>
+        </div>
+
+        <div class="card">
+            <h3>📝 இன்றைய விற்பனை பட்டியல்</h3>
+            <ul class="sales-list" id="sales-record">
+                </ul>
+        </div>
+    </div>
+
+    <div class="floating-btn">
+        <button class="btn btn-primary" onclick="downloadReport()">📥 இன்றைய ரிப்போர்ட் டவுன்லோட் செய்</button>
+    </div>
+
+    <script>
+        // Data Structure
+        let inventory = {
+            broiler: { name: "பிராய்லர்", arrival: 0, price: 0, sold: 0 },
+            nattu: { name: "நாட்டுக்கோழி", arrival: 0, price: 0, sold: 0 },
+            egg: { name: "முட்டை", arrival: 0, price: 0, sold: 0 },
+            kadai: { name: "காடை", arrival: 0, price: 0, sold: 0 }
+        };
+
+        let salesHistory = [];
+
+        // Setup Arrival and Price
+        function setupItem() {
+            let item = document.getElementById("setup-item").value;
+            let qty = parseFloat(document.getElementById("setup-qty").value) || 0;
+            let price = parseFloat(document.getElementById("setup-price").value) || 0;
+
+            inventory[item].arrival += qty;
+            if(price > 0) inventory[item].price = price;
+
+            document.getElementById("setup-qty").value = '';
+            alert(inventory[item].name + " விலை மற்றும் லோடு அப்டேட் செய்யப்பட்டது!");
+            updateDashboard();
+        }
+
+        // Add a Sale
+        function addSale() {
+            let item = document.getElementById("sale-item").value;
+            let qty = parseFloat(document.getElementById("sale-qty").value);
+
+            if (!qty || qty <= 0) {
+                alert("சரியான அளவை உள்ளிடவும்!");
+                return;
+            }
+
+            if(inventory[item].price === 0) {
+                alert("முதலில் இன்றைய விலையை செட் செய்யவும்!");
+                return;
+            }
+
+            let amount = qty * inventory[item].price;
+            let saleId = Date.now();
+
+            // Update Inventory
+            inventory[item].sold += qty;
+
+            // Add to History
+            salesHistory.push({ id: saleId, itemKey: item, itemName: inventory[item].name, qty: qty, amount: amount });
+
+            document.getElementById("sale-qty").value = '';
+            updateSalesUI();
+            updateDashboard();
+        }
+
+        // Delete a Sale
+        function deleteSale(id) {
+            let saleIndex = salesHistory.findIndex(s => s.id === id);
+            if(saleIndex > -1) {
+                let sale = salesHistory[saleIndex];
+                inventory[sale.itemKey].sold -= sale.qty; // Reverse the stock
+                salesHistory.splice(saleIndex, 1); // Remove from history
+                updateSalesUI();
+                updateDashboard();
+            }
+        }
+
+        // Update UI List
+        function updateSalesUI() {
+            let list = document.getElementById("sales-record");
+            list.innerHTML = "";
+            
+            if(salesHistory.length === 0) {
+                list.innerHTML = "<p style='color:#888; text-align:center;'>இன்னும் வியாபாரம் தொடங்கவில்லை.</p>";
+                return;
+            }
+
+            salesHistory.slice().reverse().forEach(sale => {
+                let li = document.createElement("li");
+                li.className = "sales-item";
+                li.innerHTML = `
+                    <div>
+                        <strong>${sale.itemName}</strong> - ${sale.qty} Kg/No <br>
+                        <small style="color:var(--success)">₹${sale.amount}</small>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteSale(${sale.id})">Delete 🗑️</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // Update Dashboard Data
+        function updateDashboard() {
+            let totalArrival = 0, totalSold = 0, totalIncome = 0;
+
+            for(let key in inventory) {
+                totalArrival += inventory[key].arrival;
+                totalSold += inventory[key].sold;
+                totalIncome += (inventory[key].sold * inventory[key].price);
+            }
+
+            let totalRemain = totalArrival - totalSold;
+
+            document.getElementById("dash-arrival").innerText = totalArrival;
+            document.getElementById("dash-sold").innerText = totalSold;
+            document.getElementById("dash-remain").innerText = totalRemain;
+            document.getElementById("dash-income").innerText = "₹" + totalIncome;
+        }
+
+        // Download Report as CSV
+        function downloadReport() {
+            if(salesHistory.length === 0) {
+                alert("டவுன்லோட் செய்ய டேட்டா இல்லை!");
+                return;
+            }
+
+            let csvContent = "பொருள்,அளவு (Kg/No),தொகை (Rs)\n";
+            salesHistory.forEach(row => {
+                csvContent += `${row.itemName},${row.qty},${row.amount}\n`;
+            });
+
+            csvContent += `\nமொத்த வருமானம்,,Rs ${document.getElementById("dash-income").innerText.replace('₹','')}`;
+
+            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            let link = document.createElement("a");
+            let url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Rizwan_Chicken_Shop_Report.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initial Call
+        updateSalesUI();
+
+    </script>
+</body>
+</html>
